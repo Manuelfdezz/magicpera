@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Pera Espectadora Profesional</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #72cf81 0%, #4CAF50 100%); /* Degradado más profesional */
+    font-family: 'Poppins', sans-serif;
+    color: white;
+    overflow: hidden; /* Evita barras de desplazamiento por las peras flotantes */
+    position: relative;
+  }
+
+  /* Contenedor principal para centrar el contenido */
+  .main-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10; 
+      position: relative; 
+      padding: 20px;
+      background: rgba(0,0,0,0.1); 
+      border-radius: 15px;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(4px); 
+      -webkit-backdrop-filter: blur(4px);
+  }
+
+  /* Estilo para las peras individuales (todas las peras) */
+  .pera-icono {
+    position: absolute; 
+    font-size: 80px; 
+    color: rgba(255, 255, 255, 0.6); 
+    animation: flotar 15s ease-in-out infinite alternate;
+    user-select: none; 
+    pointer-events: none; 
+  }
+
+  /* Pera que está "hablando" */
+  .pera-principal.hablando {
+    animation: moverPera 0.25s infinite alternate ease-in-out, escalaPrincipal 0.5s ease-out infinite alternate;
+    color: #FFEB3B; 
+    filter: drop-shadow(0 0 8px rgba(255, 235, 59, 0.8)); 
+  }
+
+  /* Animación para la pera principal cuando responde */
+  @keyframes escalaPrincipal {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.08); }
+  }
+
+
+  @keyframes moverPera {
+    0% { transform: translateX(-6px) rotate(-2deg); }
+    100% { transform: translateX(6px) rotate(2deg); }
+  }
+
+  /* Animación para las peras flotantes de fondo */
+  @keyframes flotar {
+      0% { transform: translateY(0) rotate(0deg) scale(0.9); opacity: 0.7; }
+      25% { transform: translateY(-20px) rotate(5deg) scale(1); opacity: 0.8; }
+      50% { transform: translateY(0) rotate(0deg) scale(0.9); opacity: 0.7; }
+      75% { transform: translateY(20px) rotate(-5deg) scale(1); opacity: 0.8; }
+      100% { transform: translateY(0) rotate(0deg) scale(0.9); opacity: 0.7; }
+  }
+
+  /* Contenedor de botones para alinearlos horizontalmente */
+  #botonesContainer {
+      margin-top: 30px;
+      display: flex;
+      gap: 15px; /* Espacio entre los botones */
+      justify-content: center;
+      z-index: 11;
+  }
+
+  .btn {
+    padding: 15px 25px;
+    font-size: 20px;
+    border-radius: 30px; 
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  #btnHablar {
+    background: #FFEB3B; 
+    color: #333; 
+  }
+
+  #btnPantallaCompleta { /* Nuevo estilo para el botón */
+    background: #007bff; /* Azul de Microsoft */
+    color: white; 
+  }
+
+  .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  }
+
+  #btnHablar:hover {
+      background: #fdd835; 
+  }
+
+  #btnPantallaCompleta:hover {
+      background: #0056b3; 
+  }
+
+
+  .btn:active {
+      transform: translateY(0);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+  }
+
+  #estadoMicrofono {
+      margin-top: 20px;
+      font-size: 40px; 
+      color: rgba(255, 255, 255, 0.9); 
+      z-index: 10;
+  }
+
+  /* La pera central que es la "principal" */
+  #peraPrincipal {
+      font-size: 70px; /* Tamaño de la pera */
+      display: flex;
+      align-items: center; 
+      justify-content: center; 
+      gap: 30px; /* Espacio entre la pera y los resultados */
+      position: relative; 
+      margin-bottom: 20px;
+      z-index: 10;
+      color: white; 
+      text-shadow: 0 0 10px rgba(0,0,0,0.2);
+  }
+
+  /* Estilo para los emojis de resultado */
+  .resultado {
+      font-size: 60px; /* Tamaño de los emojis */
+      color: white;
+      text-shadow: 0 0 5px rgba(0,0,0,0.5);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      opacity: 0; /* Empieza oculto */
+  }
+
+  #resultadoIzquierda {
+      text-align: right; 
+  }
+  
+  #resultadoDerecha {
+      text-align: left; 
+  }
+  
+  .mostrar-resultado {
+      opacity: 1 !important; /* Muestra el resultado */
+  }
+</style>
+</head>
+<body>
+
+<div class="main-content">
+    <div id="peraPrincipal" class="pera-principal">
+        <span id="resultadoIzquierda" class="resultado"></span>
+        <span id="peraEmoji">🍐</span>
+        <span id="resultadoDerecha" class="resultado"></span>
+    </div>
+    
+    <div id="botonesContainer">
+        <button id="btnPantallaCompleta" class="btn">
+            <span id="fullScreenIcon">🗖</span> Pantalla Completa
+        </button>
+        <button id="btnHablar" class="btn"> ¡HAZLE UN TRUCO A LA PERA!</button>
+    </div>
+
+    <div id="estadoMicrofono">🔇</div>
+</div>
+
+<script>
+let reco = null;
+let estaHablando = false;
+let reconocimientoIniciado = false; 
+const peraPrincipal = document.getElementById("peraPrincipal");
+const estadoMicrofono = document.getElementById("estadoMicrofono");
+const resultadoIzquierda = document.getElementById("resultadoIzquierda");
+const resultadoDerecha = document.getElementById("resultadoDerecha");
+const btnPantallaCompleta = document.getElementById("btnPantallaCompleta");
+const fullScreenIcon = document.getElementById("fullScreenIcon");
+
+
+/* === FUNCIONES DE AYUDA === */
+function getRandomArbitrary(min, max) {
+    return Math.random() * (max - min) + min;
+}
+
+function crearPeraFlotante() {
+    const pera = document.createElement('div');
+    pera.classList.add('pera-icono');
+    pera.textContent = '🍐';
+    
+    // Posición aleatoria
+    pera.style.left = getRandomArbitrary(0, 100) + 'vw';
+    pera.style.top = getRandomArbitrary(0, 100) + 'vh';
+    pera.style.animationDuration = getRandomArbitrary(10, 25) + 's'; 
+    pera.style.animationDelay = getRandomArbitrary(0, 5) + 's'; 
+    pera.style.fontSize = getRandomArbitrary(40, 100) + 'px'; 
+    pera.style.opacity = getRandomArbitrary(0.3, 0.7); 
+    pera.style.zIndex = Math.floor(getRandomArbitrary(1, 5)); 
+
+    document.body.appendChild(pera);
+}
+
+// Crear varias peras flotantes al cargar la página
+for (let i = 0; i < 15; i++) { 
+    crearPeraFlotante();
+}
+
+/* === FUNCIÓN PANTALLA COMPLETA === */
+function toggleFullScreen() {
+  if (!document.fullscreenElement) {
+    // Entrar en modo de pantalla completa
+    document.documentElement.requestFullscreen().then(() => {
+        fullScreenIcon.textContent = "🗱"; // Cambia a ícono de salir
+    }).catch(err => {
+        console.error("Error al intentar activar pantalla completa: ", err);
+    });
+  } else {
+    // Salir de modo de pantalla completa
+    if (document.exitFullscreen) {
+      document.exitFullscreen().then(() => {
+          fullScreenIcon.textContent = "🗖"; // Cambia a ícono de entrar
+      });
+    }
+  }
+}
+
+// Actualiza el ícono si el usuario usa F11
+document.addEventListener('fullscreenchange', () => {
+    if (document.fullscreenElement) {
+        fullScreenIcon.textContent = "🗱";
+    } else {
+        fullScreenIcon.textContent = "🗖";
+    }
+});
+
+/* Evento al hacer click en el botón */
+btnPantallaCompleta.onclick = toggleFullScreen;
+
+
+/* === INICIALIZAR RECONOCIMIENTO === */
+function iniciarReconocimiento() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    alert("Tu navegador no soporta reconocimiento de voz. Usa Chrome/Edge.");
+    return;
+  }
+  
+  if (reco && reconocimientoIniciado) {
+      return; 
+  }
+
+  if (!reco) {
+      reco = new SpeechRecognition();
+      reco.lang = "es-ES";
+      reco.continuous = true; 
+      reco.interimResults = false;
+
+      reco.onresult = (event) => {
+        if (estaHablando) return; 
+
+        const frase = event.results[event.resultIndex][0].transcript.toLowerCase();
+        procesarComando(frase);
+      };
+      
+      reco.onstart = () => {
+        reconocimientoIniciado = true;
+        estadoMicrofono.textContent = "🔊"; // 🔊 Activado
+        console.log("Reconocimiento iniciado.");
+      };
+
+      reco.onend = () => {
+        reconocimientoIniciado = false;
+        estadoMicrofono.textContent = "🔇"; // 🔇 Desactivado
+        // Reiniciamos la escucha después de un pequeño retraso
+        setTimeout(() => {
+            try {
+                reco.start();
+            } catch (e) {
+                console.log("Reconocimiento detenido. Pulsa el botón para reiniciar.");
+            }
+        }, 200);
+      };
+      
+      reco.onerror = (event) => {
+          reconocimientoIniciado = false;
+          estadoMicrofono.textContent = "🔇"; // 🔇 Desactivado en caso de error
+          console.error('Error de reconocimiento: ' + event.error);
+      };
+  }
+
+  try {
+      reco.start();
+      reconocimientoIniciado = true;
+  } catch (e) {
+      console.error("No se pudo iniciar el reconocimiento. Pulsa el botón.");
+  }
+}
+
+/* === HABLA LA PERA CON ANIMACIÓN Y EMOJIS === */
+function hablar(texto, visualIzquierda = "", visualDerecha = "") {
+  const voz = new SpeechSynthesisUtterance(texto);
+  voz.lang = "es-ES";
+
+  voz.onstart = () => {
+    estaHablando = true;
+    peraPrincipal.classList.add("hablando"); 
+    
+    // Muestra los emojis de la respuesta
+    resultadoIzquierda.textContent = visualIzquierda;
+    resultadoDerecha.textContent = visualDerecha;
+    resultadoIzquierda.classList.add('mostrar-resultado');
+    resultadoDerecha.classList.add('mostrar-resultado');
+  };
+
+  voz.onend = () => {
+    estaHablando = false;
+    peraPrincipal.classList.remove("hablando");
+    
+    // Oculta los emojis de la respuesta después de hablar
+    setTimeout(() => {
+        resultadoIzquierda.classList.remove('mostrar-resultado');
+        resultadoDerecha.classList.remove('mostrar-resultado');
+    }, 1500); 
+  };
+
+  speechSynthesis.speak(voz);
+}
+
+/* CARTA RANDOM */
+function cartaAleatoria() {
+  const palosMap = {
+      "corazones": { nombre: "corazones", emoji: "♥️" },
+      "tréboles": { nombre: "tréboles", emoji: "♣️" },
+      "diamantes": { nombre: "diamantes", emoji: "♦️" },
+      "picas": { nombre: "picas", emoji: "♠️" }
+  };
+  const valoresMap = {
+      "as": "A", "2": "2", "3": "3", "4": "4", "5": "5", 
+      "6": "6", "7": "7", "8": "8", "9": "9", "10": "🔟", 
+      "jota": "J", "reina": "Q", "rey": "K"
+  };
+  
+  const palos = Object.keys(palosMap);
+  const valores = Object.keys(valoresMap);
+  
+  const paloElegido = palos[Math.floor(Math.random() * palos.length)];
+  const valorElegido = valores[Math.floor(Math.random() * valores.length)];
+  
+  const cartaTexto = valorElegido + " de " + paloElegido;
+  
+  const visualValue = valoresMap[valorElegido];
+  const visualSuit = palosMap[paloElegido].emoji;
+  
+  return { 
+      texto: cartaTexto, 
+      visualIzquierda: visualValue, 
+      visualDerecha: visualSuit 
+  };
+}
+
+
+/* === COMANDOS PRINCIPALES === */
+function procesarComando(frase) {
+  
+  // 🚨 1. COMANDOS DE INICIO (NUEVOS) 🚨
+  if (frase.includes("vamos a hacerle un truco de magia a la pera")) {
+    hablar("¡Vamos a ver si eres capaz!");
+    return;
+  }
+  
+  if (frase.includes("pera inicia la grabación")) {
+    hablar("Grabando en 3... 2... 1... ¡Acción!", "🎬", "⏱️");
+    return;
+  }
+  
+  if (frase.includes("pera es hora de volverse viral")) {
+    hablar("Preparando efectos especiales. ¡Muestra tu talento!", "🌟", "🔥");
+    return;
+  }
+
+  // 2. COMANDOS EXISTENTES (RESTO DE TRUCOS)
+  if (frase.includes("dime para cuando tú quieras") || frase.includes("dime para cuando tu quieras")) {
+    hablar("Vale... cuando yo quiera.");
+    const espera = Math.floor(Math.random() * 6) + 5; 
+    setTimeout(() => {
+      hablar("¡PARA!", "⏱️", "⏱️"); 
+    }, espera * 1000);
+    return;
+  }
+
+  if (frase.includes("elige una carta") || frase.includes("dime una carta") || frase.includes("piensa una carta")) {
+    const carta = cartaAleatoria();
+    hablar("Elijo: " + carta.texto, carta.visualIzquierda, carta.visualDerecha); 
+    return;
+  }
+  
+  if (frase.includes("elige un palo")) {
+    const palos = ["corazones", "tréboles", "diamantes", "picas"];
+    const emojis = ["♥️", "♣️", "♦️", "♠️"];
+    const indice = Math.floor(Math.random()*palos.length);
+    const emojiElegido = emojis[indice];
+    hablar("Elijo " + palos[indice], emojiElegido, emojiElegido);
+    return;
+  }
+
+  if (frase.includes("elige una figura")) {
+    const figuras = ["jota", "reina", "rey"];
+    const emojis = ["J", "Q", "K"];
+    const indice = Math.floor(Math.random()*figuras.length);
+    const emojiElegido = emojis[indice];
+    hablar("Elijo " + figuras[indice], "👑", emojiElegido);
+    return;
+  }
+
+  if (frase.includes("elige un color")) {
+    const colores = ["rojo", "negro"];
+    const emojis = ["🔴", "⚫"];
+    const indice = Math.floor(Math.random()*colores.length);
+    hablar("Elijo " + colores[indice], emojis[indice], emojis[indice]);
+    return;
+  }
+
+  if (frase.includes("lanza una moneda")) {
+    const resultado = Math.random() > 0.5 
+        ? {texto: "cara", emoji: "🌕"} 
+        : {texto: "cruz", emoji: "🌑"}; 
+    
+    hablar("Ha salido " + resultado.texto, resultado.emoji, resultado.emoji);
+    return;
+  }
+
+  if (frase.includes("tira un dado") || frase.includes("lanza un dado")) {
+    const numero = Math.floor(Math.random() * 6) + 1;
+    const emojis = ["🎲", "1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"];
+    
+    hablar("Ha salido el número " + numero, emojis[numero], emojis[numero]);
+    return;
+  }
+
+  if (frase.includes("elige una mano")) {
+    const resultado = Math.random() > 0.5 ? {texto: "Izquierda", emoji: "👈"} : {texto: "Derecha", emoji: "👉"};
+    hablar(resultado.texto, resultado.emoji, resultado.emoji);
+    return;
+  }
+
+  if (frase.includes("piensa un número") || frase.includes("piensa un numero")) {
+    const numero = Math.floor(Math.random() * 10) + 1;
+    const numberEmojis = {
+        1: "1️⃣", 2: "2️⃣", 3: "3️⃣", 4: "4️⃣", 5: "5️⃣", 
+        6: "6️⃣", 7: "7️⃣", 8: "8️⃣", 9: "9️⃣", 10: "🔟"
+    };
+    const emojiElegido = numberEmojis[numero]; 
+
+    hablar("Estoy pensando en el número " + numero, emojiElegido, emojiElegido);
+    return;
+  }
+
+  // Se queda callada si no hay comando.
+}
+
+/* BOTÓN DE HABLAR */
+document.getElementById("btnHablar").onclick = () => {
+  speechSynthesis.cancel();
+  // Al pulsar el botón, limpiamos cualquier resultado visible que quede
+  resultadoIzquierda.classList.remove('mostrar-resultado');
+  resultadoDerecha.classList.remove('mostrar-resultado');
+  iniciarReconocimiento();
+};
+
+// Se inicia el reconocimiento al cargar la página para pedir el permiso.
+window.onload = iniciarReconocimiento; 
+</script>
+
+</body>
+</html>
